@@ -220,6 +220,51 @@ namespace TodoApi.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("TodoApi.Models.GoogleCalendarToken", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AccessToken")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AppUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefreshToken")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Scope")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TokenType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppUserId")
+                        .IsUnique();
+
+                    b.ToTable("GoogleCalendarTokens");
+                });
+
             modelBuilder.Entity("TodoApi.Models.Project", b =>
                 {
                     b.Property<long>("Id")
@@ -255,6 +300,53 @@ namespace TodoApi.Migrations
                     b.HasIndex("AppUserId");
 
                     b.ToTable("Projects");
+                });
+
+            modelBuilder.Entity("TodoApi.Models.TaskCalendarEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CalendarId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GoogleEventId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("NotificationSent_00h")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("NotificationSent_00h_At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("NotificationSent_ExactTime")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("NotificationSent_ExactTime_At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("TodoItemId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TodoItemId")
+                        .IsUnique();
+
+                    b.ToTable("TaskCalendarEvents");
                 });
 
             modelBuilder.Entity("TodoApi.Models.TodoItem", b =>
@@ -362,6 +454,17 @@ namespace TodoApi.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TodoApi.Models.GoogleCalendarToken", b =>
+                {
+                    b.HasOne("TodoApi.Models.AppUser", "AppUser")
+                        .WithMany()
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AppUser");
+                });
+
             modelBuilder.Entity("TodoApi.Models.Project", b =>
                 {
                     b.HasOne("TodoApi.Models.AppUser", "AppUser")
@@ -371,6 +474,17 @@ namespace TodoApi.Migrations
                         .IsRequired();
 
                     b.Navigation("AppUser");
+                });
+
+            modelBuilder.Entity("TodoApi.Models.TaskCalendarEvent", b =>
+                {
+                    b.HasOne("TodoApi.Models.TodoItem", "TodoItem")
+                        .WithMany()
+                        .HasForeignKey("TodoItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TodoItem");
                 });
 
             modelBuilder.Entity("TodoApi.Models.TodoItem", b =>
