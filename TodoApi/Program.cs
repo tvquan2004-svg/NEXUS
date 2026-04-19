@@ -6,6 +6,7 @@ using Microsoft.OpenApi.Models;
 using System.Security.Claims;
 using System.Text;
 using System.Linq;
+using System.IO;
 using TodoApi.Data;
 using TodoApi.Models;
 using TodoApi.Middleware;
@@ -15,7 +16,44 @@ using MongoDB.Driver;
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Load local .env values into environment variables for development.
+// These values are then available through Configuration (e.g. configuration["JwtConfig:Secret"]).
+var envFilePath = Path.Combine(builder.Environment.ContentRootPath, ".env");
+if (File.Exists(envFilePath))
+{
+    LoadDotEnv(envFilePath);
+}
+
 var configuration = builder.Configuration; // Lấy config
+
+static void LoadDotEnv(string filePath)
+{
+    foreach (var line in File.ReadAllLines(filePath))
+    {
+        var trimmed = line.Trim();
+        if (trimmed.Length == 0 || trimmed.StartsWith("#"))
+        {
+            continue;
+        }
+
+        var separatorIndex = trimmed.IndexOf('=');
+        if (separatorIndex <= 0)
+        {
+            continue;
+        }
+
+        var key = trimmed.Substring(0, separatorIndex).Trim();
+        var value = trimmed.Substring(separatorIndex + 1).Trim();
+
+        if (value.Length >= 2 && value.StartsWith("\"") && value.EndsWith("\""))
+        {
+            value = value[1..^1];
+        }
+
+        Environment.SetEnvironmentVariable(key, value);
+    }
+}
 
 // === VỊ TRÍ 1: THÊM DỊCH VỤ CORS (Cross-Origin Resource Sharing) ===
 // (Nên đặt trước khi gọi AddControllers)
