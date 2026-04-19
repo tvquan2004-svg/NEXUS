@@ -1,3 +1,6 @@
+/*.md
+!README.md
+
 # Top-level gitignore for repository
 # Ignore development tools that may contain secrets or destructive scripts
 /tools/QueryUserApps/
